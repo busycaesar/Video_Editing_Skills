@@ -44,6 +44,8 @@ if os.environ.get("OPENAI_API_KEY"):
     routes.append("OpenAI API (OPENAI_API_KEY)")
 if importlib.util.find_spec("faster_whisper"):
     routes.append("local faster-whisper")
+if importlib.util.find_spec("whisper"):
+    routes.append("local Whisper")
 if routes:
     line("ok", "Transcription", ", ".join(routes))
 else:

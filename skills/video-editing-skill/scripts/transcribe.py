@@ -149,12 +149,26 @@ def pcm16k(path):
     return np.frombuffer(r.stdout, dtype=np.float32).copy()
 
 
+def via_whisper(src, model_size, prompt):
+    try:
+        import whisper
+    except ImportError:
+        sys.exit("Install faster-whisper or openai-whisper for local transcription, or use --from.")
+    model = whisper.load_model(model_size, device="cpu")
+    result = model.transcribe(src, fp16=False, word_timestamps=True, initial_prompt=prompt,
+                              condition_on_previous_text=False)
+    words = [{"w": w["word"].strip(), "start": round(w["start"], 3), "end": round(w["end"], 3)}
+             for seg in result["segments"] for w in seg.get("words", []) if w["word"].strip()]
+    return words, f"Whisper ({os.path.basename(model_size)})"
+
+
 def via_local(src, model_size, tmp, prompt):
+    if os.path.isfile(model_size) and model_size.endswith(".pt"):
+        return via_whisper(src, model_size, prompt)
     try:
         from faster_whisper import WhisperModel
     except ImportError:
-        sys.exit("Local transcription needs faster-whisper: pip install faster-whisper\n"
-                 "Or set GROQ_API_KEY / OPENAI_API_KEY, or pass an existing transcript with --from.")
+        return via_whisper(src, model_size, prompt)
     mp3 = os.path.join(tmp, "audio.mp3")
     extract_audio(src, mp3, bitrate="64k")
     audio = pcm16k(mp3)  # decoded by ffmpeg, so faster-whisper's own decoder (PyAV) is never needed
