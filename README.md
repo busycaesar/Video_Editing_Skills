@@ -15,10 +15,6 @@ npx skills add busycaesar/Video_Editing_Skills -g -a claude-code -y
 
 > Based on [social-media-skills/video-editing-skill](https://github.com/social-media-skills/video-editing-skill) by Frank Heijdenrijk. See [Credits](#credits).
 
-![Before and after frames from a NASA interview, above a timeline of kept and cut time: 6:39 edited to 5:57, 11% shorter, with the interview's question cards kept](skills/video-editing-skill/examples/nasa-interview/showcase.png)
-
-*A 6:39 interview edited to 5:57 in [`examples/nasa-interview/`](skills/video-editing-skill/examples/nasa-interview/) (youtube style): 11% shorter, 12 cuts, -14 LUFS, 7 chapters. Footage: the public-domain NASA Goddard video "OSIRIS-REx Flight Operations Interviews: Olivia Billett". Footage courtesy of NASA. This project is not endorsed by NASA.*
-
 ## Contents
 
 - [Install](#install)
@@ -143,7 +139,6 @@ Ask your agent for a thumbnail from a video and it picks one real frame, not a g
 | `skills/video-editing-skill/scripts/edit_video.py` | Plans and renders the edit, captions, chapters, report and manifest |
 | `skills/video-editing-skill/scripts/upload_parts.py` | Uploads the edited video to a WoopSocial upload session |
 | `skills/video-editing-skill/references/` | Editing rules and the posting workflow |
-| `skills/video-editing-skill/examples/nasa-interview/` | A worked example on public-domain NASA footage |
 | `skills/video-editing-skill/evals/evals.json` | Test scenarios for the skill |
 | `skills/pick-thumbnail-frame/SKILL.md` | The thumbnail-frame workflow |
 
@@ -151,7 +146,7 @@ Ask your agent for a thumbnail from a video and it picks one real frame, not a g
 
 The video editing skill started as a fork of [social-media-skills/video-editing-skill](https://github.com/social-media-skills/video-editing-skill) by Frank Heijdenrijk and the team behind WoopSocial, released under the MIT License. That project provided the original transcription, planning, rendering, captions, chapters and posting workflow. This repository builds on it with the smooth style and join tightening, `exact_cut`, autonomous take selection, the Whisper fallback, and new skills.
 
-Poppins is under the SIL Open Font License (`skills/video-editing-skill/fonts/OFL-Poppins.txt`). The example footage is the NASA Goddard video "OSIRIS-REx Flight Operations Interviews: Olivia Billett" (GSFC_20201019_M13740_OliviaBillett), from [images.nasa.gov](https://images.nasa.gov/details/GSFC_20201019_M13740_OliviaBillett). NASA material is generally not subject to copyright in the United States; this project is not endorsed by NASA.
+Poppins is under the SIL Open Font License (`skills/video-editing-skill/fonts/OFL-Poppins.txt`).
 
 ## License
 

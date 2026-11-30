@@ -4,4 +4,3 @@ __pycache__/
 edited/
 work/
 *.mp4
-!skills/*/examples/**/*.mp4
