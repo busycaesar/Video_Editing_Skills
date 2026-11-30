@@ -8,12 +8,13 @@ cuts, clean and level the audio, and write captions and chapters.
 edit.json (the agent writes it; every key except "video" is optional):
 {
   "video": "lesson.mp4",
-  "style": "youtube",                   # or "tight" (fast, social) or "podcast" (gentle, no punch-ins)
+  "style": "smooth",                    # or "youtube", "tight" (fast, social) or "podcast" (gentle, no punch-ins)
   "pauses": {"max": 0.5},               # override the style's pause limit
   "fillers": ["um", "uh", "er", "erm", "hmm"],
   "extra_fillers": [],                  # opt-in: "like", "so", "you know", "basically"
   "stutters": true, "retakes": true, "voiced_gaps": true,
   "cut": [[61.2, 74.8, "tangent about the weather"]],
+  "exact_cut": [[54.12, 54.62, "audible filler absent from transcript"]],
   "keep": [[300.0, 302.5]],             # protect a range from automatic cuts
   "replace": {"Cyrus Rex": "OSIRIS-REx"},  # fix misheard names in captions
   "punch_in": 1.10,                     # 0 turns punch-ins off
@@ -36,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(HERE, "..", "fonts")
 FONT_FILES = ["Poppins-ExtraBold.ttf", "Poppins-Bold.ttf"]
 FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/"
-DEFAULT_FILLERS = ["um", "uh", "uhm", "umm", "er", "erm", "ah", "hmm"]
+DEFAULT_FILLERS = ["um", "uh", "uhm", "umm", "uhh", "er", "erm", "ah", "ahh", "hmm"]
 KEEP_REPEATS = {"very", "really", "that", "had", "is", "bye", "no", "yeah", "so", "ha", "go", "knock", "well"}
 RETAKE_CUES = ["let me start over", "let me say that again", "let me try that again", "let me redo that",
                "let me rephrase that", "scratch that", "take two"]
@@ -45,6 +46,7 @@ FUNCTION_WORDS = {"a", "an", "the", "of", "to", "for", "and", "that", "with", "o
 PRESETS = {
     # pauses longer than "max" shrink to a beat: "mid" inside a sentence, "end" after one,
     # "topic" at a long gap; removals shorter than "min_cut" are left alone (a jump cut costs more)
+    "smooth": {"max": 0.30, "mid": 0.12, "end": 0.16, "topic": 0.22, "min_cut": 0.12, "punch_in": 0, "lufs": -14},
     "youtube": {"max": 0.50, "mid": 0.30, "end": 0.45, "topic": 0.90, "min_cut": 0.40, "punch_in": 1.10, "lufs": -14},
     "tight": {"max": 0.30, "mid": 0.22, "end": 0.25, "topic": 0.50, "min_cut": 0.25, "punch_in": 1.15, "lufs": -14},
     "podcast": {"max": 0.80, "mid": 0.40, "end": 0.60, "topic": 1.00, "min_cut": 0.60, "punch_in": 0, "lufs": -16},
@@ -255,7 +257,7 @@ def mark(words, spec):
 
 def plan_spans(words, reason, spec, total, fps, db, floor, blacks, scenes):
     """Source-time spans to keep, and a log of every removal with its reason."""
-    st = PRESETS.get(spec.get("style", "youtube"), PRESETS["youtube"])
+    st = PRESETS.get(spec.get("style", "smooth"), PRESETS["youtube"])
     max_gap = float(spec.get("pauses", {}).get("max", st["max"]))
     use_voice = spec.get("voiced_gaps", True) and db
     kept = [i for i, r in enumerate(reason) if r is None]
@@ -369,7 +371,76 @@ def plan_spans(words, reason, spec, total, fps, db, floor, blacks, scenes):
             merged[-1] = (merged[-1][0], e)
         else:
             merged.append((s, e))
-    return merged, removed
+    return finish_spans(merged, removed, spec, db, floor, fps)
+
+
+
+def subtract_ranges(spans, cuts):
+    """Subtract half-open intervals, preserving their source order."""
+    for start, end in cuts:
+        result = []
+        for s, e in spans:
+            if e <= start or s >= end:
+                result.append((s, e))
+                continue
+            if s < start:
+                result.append((s, start))
+            if end < e:
+                result.append((end, e))
+        spans = result
+    return spans
+
+
+def finish_spans(spans, removed, spec, db, floor, fps):
+    """Apply editor-verified cuts and trim stacked room tone on the final timeline."""
+    protected = [(math.floor(s * fps) / fps, math.ceil(e * fps) / fps)
+                 for s, e in spec.get("keep", [])]
+    for start, end, label in spec.get("exact_cut", []):
+        if not 0 <= start < end:
+            raise ValueError(f"Invalid exact_cut interval: {start}, {end}")
+        cut = (round(start * fps) / fps, round(end * fps) / fps)
+        if cut[0] >= cut[1]:
+            continue
+        for lo, hi in subtract_ranges([cut], protected):
+            for s, e in spans:
+                if max(s, lo) < min(e, hi):
+                    removed.append((max(s, lo), min(e, hi), f"cut: {label}", ""))
+            spans = subtract_ranges(spans, [(lo, hi)])
+    if not spans:
+        sys.exit("Every span would be cut; check exact_cut")
+    smooth = spec.get("style", "smooth") == "smooth" and spec.get("voiced_gaps", True)
+    if not smooth or not db:
+        return spans, sorted(removed)
+
+    # The two quiet handles share one beat. Examine complete frames, conservatively,
+    # with a ceiling for noisy rooms and an absolute threshold for digital silence.
+    threshold = min(-33.0, max(-55.0, floor + 9.0))
+    def quiet_frame(frame):
+        a = math.floor(frame / fps / WIN)
+        b = math.ceil((frame + 1) / fps / WIN)
+        return b <= len(db) and max(db[a:b]) <= threshold
+
+    timeline = [[round(s * fps), round(e * fps)] for s, e in spans]
+    for left, right in zip(timeline, timeline[1:]):
+        l, r = left[1], right[0]
+        while l > left[0] + 1 and quiet_frame(l - 1):
+            l -= 1
+        while r < right[1] - 1 and quiet_frame(r):
+            r += 1
+        tail, head = left[1] - l, r - right[0]
+        budget = max(2, round(0.10 * fps))
+        if tail + head <= budget:
+            continue
+        keep_tail = min(tail, max(budget - head, (budget + 1) // 2))
+        new_left, new_right = l + keep_tail, r - (budget - keep_tail)
+        if any(s < new_right / fps and e > new_left / fps for s, e in protected):
+            continue
+        if new_left < left[1]:
+            removed.append((new_left / fps, left[1] / fps, "join pause", ""))
+        if new_right > right[0]:
+            removed.append((right[0] / fps, new_right / fps, "join pause", ""))
+        left[1], right[0] = new_left, new_right
+    return [(s / fps, e / fps) for s, e in timeline], sorted(removed)
 
 
 def to_out(t, spans):
@@ -429,7 +500,8 @@ def caption_events(words, reason, spans, rep, max_chars=42, lines=2, fps=30.0):
         if nxt - end < 0.3:
             end = nxt - two  # close small gaps so captions don't flicker
         ev[1] = max(ev[0] + 0.5, min(end, nxt - two, ev[0] + 7.0))
-    return events
+    length = sum(e - s for s, e in spans)
+    return [(s, min(e, length), text) for s, e, text in events if s < length]
 
 
 def split_lines(text, max_chars=42):
@@ -542,7 +614,7 @@ def zoom_plan(spans, spec, scenes, blacks=()):
     """Change framing where a jump cut needs hiding: always at a cut that removed a second or
     more, otherwise only when at least 4 s (2.5 in tight) passed since the last change. A cut
     onto a new camera shot needs no punch-in."""
-    st = PRESETS.get(spec.get("style", "youtube"), PRESETS["youtube"])
+    st = PRESETS.get(spec.get("style", "smooth"), PRESETS["youtube"])
     punch = min(1.2, float(spec.get("punch_in", st["punch_in"]) or 0))
     if not punch or punch <= 1.0:
         return [1.0] * len(spans)
@@ -612,7 +684,7 @@ def audio_chain(joined, spec, floor):
     """Gain to about -20 LUFS, rumble filter, noise reduction set from the measured room noise,
     gentle compression, then a limiter and one clean gain to the target: linear, no pumping."""
     a = spec.get("audio", {})
-    st = PRESETS.get(spec.get("style", "youtube"), PRESETS["youtube"])
+    st = PRESETS.get(spec.get("style", "smooth"), PRESETS["youtube"])
     target = float(a.get("lufs", st["lufs"]))
     m = loudness(joined, [])
     gain = (-20.0 - float(m["input_i"])) if m and m["input_i"] not in ("-inf", "inf") else 0.0
@@ -695,6 +767,16 @@ def main():
     blacks, scenes = visual_events(src)
     reason, maybe = mark(words, spec)
     spans, removed = plan_spans(words, reason, spec, total, fps, db, floor, blacks, scenes)
+    if spec.get("exact_cut"):
+        for i, w in enumerate(words):
+            middle = (w["start"] + w["end"]) / 2
+            if not any(s <= middle < e for s, e, _ in spec["exact_cut"]):
+                continue
+            # A corrected word may begin slightly inside an ASR-estimated cut.
+            overlap = sum(max(0, min(w["end"], e) - max(w["start"], s)) for s, e in spans)
+            if overlap < max(0.001, min(0.12, 0.35 * (w["end"] - w["start"]))):
+                reason[i] = "cut: exact"
+
     length = sum(e - s for s, e in spans)
     speech_kinds = {}
     for item in removed:

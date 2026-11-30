@@ -5,15 +5,15 @@ published practice rather than a platform standard; they are defaults to adjust,
 
 ## Styles
 
-| | youtube (default) | tight | podcast |
-|---|---|---|---|
-| Pauses shortened when longer than | 0.50 s | 0.30 s | 0.80 s |
-| Beat kept mid-sentence | 0.30 s | 0.22 s | 0.40 s |
-| Beat kept after a sentence | 0.45 s | 0.25 s | 0.60 s |
-| Beat kept at a long gap or card | 0.90 s | 0.50 s | 1.00 s |
-| Smallest pause worth cutting | 0.40 s | 0.25 s | 0.60 s |
-| Punch-in | 1.10x | 1.15x | off |
-| Loudness | -14 LUFS | -14 LUFS | -16 LUFS |
+| | smooth (default) | youtube | tight | podcast |
+|---|---|---|---|---|
+| Pauses shortened when longer than | 0.30 s | 0.50 s | 0.30 s | 0.80 s |
+| Beat kept mid-sentence | 0.12 s | 0.30 s | 0.22 s | 0.40 s |
+| Beat kept after a sentence | 0.16 s | 0.45 s | 0.25 s | 0.60 s |
+| Beat kept at a long gap or card | 0.22 s | 0.90 s | 0.50 s | 1.00 s |
+| Smallest pause worth cutting | 0.12 s | 0.40 s | 0.25 s | 0.60 s |
+| Punch-in | off | 1.10x | 1.15x | off |
+| Loudness | -14 LUFS | -14 LUFS | -14 LUFS | -16 LUFS |
 
 A cut that saves less than the smallest pause worth cutting is skipped: every cut in a
 continuous shot is a visible jump, and a dozen tiny ones save a few seconds while making the
@@ -23,6 +23,8 @@ The report separates time removed from inside the talking from time removed in l
 cards, the opening and the ending, so a 20% headline isn't mostly a deleted end slate. It also
 shows the pace in words per minute; over 190 is flagged as rushed, and removing more than 45%
 of a video usually means something went that shouldn't have.
+
+The smooth preset also checks the combined quiet handles after all planned removals and keeps about 0.10 s across each join when the audio allows it. Protected footage and edits with voiced_gaps disabled bypass that tightening.
 
 ## Where a cut goes
 
@@ -53,7 +55,7 @@ of a video usually means something went that shouldn't have.
 
 ## Stutters and retakes
 
-Always keeping the last take:
+The pattern matcher favors the later attempt for local restarts. Compare full takes visually and editorially as described in SKILL.md.
 
 - **Stutter:** the same word twice in a row with under 0.25 s between and no comma ("we we
   built"), or the same two words twice ("it's the it's the"). Words people repeat on purpose
@@ -64,7 +66,7 @@ Always keeping the last take:
 - **Restart:** an unfinished fragment (no end punctuation, 8 words or fewer) followed by a
   sentence that opens with the same words goes. Two **finished** sentences that open the same
   way ("It was great. It was fun.") are never cut automatically; they're listed in the plan as
-  possible retakes for the agent and the user to decide.
+  possible retakes for editorial review before rendering.
 
 ## Punch-ins
 
