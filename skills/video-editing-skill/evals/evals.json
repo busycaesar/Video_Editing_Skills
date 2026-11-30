@@ -2,7 +2,9 @@
   "skill": "video-editing-skill",
   "evals": [
     {"name": "happy-path", "prompt": "Edit my 20-minute course lesson (lesson3.mp4) for YouTube: cut the silences and ums.",
-     "expect": ["runs check_setup.py", "asks only what it can't see", "transcribes", "writes edit.json with chapters", "runs --plan and shows the summary, retakes and chapters", "renders after a yes", "watches the start, cuts and end", "writes captions.srt and chapters.txt", "confirms before posting"]},
+     "expect": ["runs check_setup.py", "transcribes", "writes edit.json with chapters", "checks the plan internally", "renders the finished local video without a review prompt", "watches the start, cuts and end", "writes captions.srt and chapters.txt", "confirms before posting"]},
+    {"name": "video-only", "prompt": "$video-editing-skill [walkthrough.mp4]", "expect": ["chooses the natural full take over a script-reading rehearsal", "keeps the second corrected pronunciation in a repeated fragment", "deduplicates explanations while retaining unique examples", "checks audio for omitted fillers", "tightens combined quiet on the first and later joins", "delivers a verified MP4 without asking for editorial choices"]},
+    {"name": "review-requested", "prompt": "Give me the script so I can choose before you render.", "expect": ["quotes timestamped competing lines", "waits for the requested choice"]},
     {"name": "keep-meaning", "prompt": "Also remove every 'like' and 'so'.",
      "expect": ["adds them to extra_fillers", "explains they carry meaning in some sentences", "checks the plan for wrongly cut words"]},
     {"name": "wrong-take", "prompt": "The plan cut my second take instead of the first.",
