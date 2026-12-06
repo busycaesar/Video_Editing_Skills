@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create YouTube Thumbnail"
+  short_description: "Design thumbnails using my saved portrait style"
+  default_prompt: "Use $create-thumbnail to design a thumbnail using the portrait frame I attached."
