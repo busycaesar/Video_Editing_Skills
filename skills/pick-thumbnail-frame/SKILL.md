@@ -1,26 +1,25 @@
 ---
 name: pick-thumbnail-frame
-description: Pick a single real frame from a video for a thumbnail when the user wants a flattering still of the speaker looking into the camera. Preserve the original framing and export the chosen image.
+description: Select and export real stills of the speaker from a video for a thumbnail. Favor direct camera eye contact, naturally open eyes, and a relaxed closed mouth. Use for frame selection. Finished thumbnail design is handled by create-thumbnail using the supplied still.
 ---
 
 # Pick a thumbnail frame
 
-Use the video the user identifies. If the conversation includes an edit and its original, look in the edit first. When both are available, the original can supply the same moment at better quality. Report the timestamp against the file actually used.
+Use the requested cut or recording. If both the edit and its source are available, scan the edit first. Use the original for the same moment when it offers better quality, or search its unused footage for a better still if the request allows it. Give the timestamp for the file actually used and identify that file.
 
 ## Choose the expression
 
-- Scan the full-camera sections first. Greetings, the instant after a joke, pauses between sentences, and the sign-off often contain a settled expression. A good timestamp in the transcript is only a place to look.
-- Compare nearby frames in a private contact sheet. Sample a promising second several times. Check the eyes at full size: a head facing forward can still have eyes looking at a monitor. Favor clear eye contact, open eyes, a relaxed brow, and a natural smile. A slight smile toward the lens is a better fit for this request than a broad smile looking away. Reject blinks, motion blur, and awkward mid-syllable mouth shapes.
-- Inspect each finalist as a whole image at thumbnail size. Choose one frame where the face reads clearly in the original composition. If the recording contains no direct-to-camera moment, deliver the closest natural glance and say so.
+- Start with full-camera sections. Look at settled moments before speech, between sentences, after a joke, and after the sign-off. Sample several frames around each promising moment. A transcript can help find pauses.
+- Compare full-size crops of both eyes and the mouth. Favor a neutral, relaxed expression with a closed mouth or a subtle closed-mouth smile, both eyes naturally open, and direct lens contact. Check pupil direction and nearby frames for a blink in progress. A forward-facing head can still be looking at a monitor. Reject half-closed lids, motion blur, and visible mid-speech mouth shapes when the user wants a settled expression.
+- When the user rejects a frame for sleepy eyes, an off-camera gaze, or a speaking expression, search different moments using that feedback. If no frame satisfies the requested combination, say which criterion each offered frame misses. Describe near-lens gaze accurately.
+- Inspect the finalists at thumbnail size with their original framing. Return one strong choice by default. When asked for more, return the requested number of distinct moments with separate timestamps and PNGs. Prefer visibly different expressions or poses over neighboring frames that look alike.
 
-## Export the frame
+## Export the still
 
-Use the original field of view, aspect ratio, and dimensions unless the user requests a different composition. A magnified view can help inspect eye direction; export from the video itself. Leave facial features, background, and color as recorded.
-
-For example, with a chosen timestamp in seconds and a fresh output filename:
+Export a PNG directly from the source at its native aspect ratio and dimensions. Keep the original field of view and facial features. When the user requests higher resolution than the recording provides, also export a proportionally upscaled PNG and label it as an upscale. Keep the native PNG available. Use conventional resampling and preserve the eyes, mouth, and expression.
 
 ```sh
 ffmpeg -v error -ss "$timestamp" -i "$video" -map 0:v:0 -frames:v 1 -update 1 "$thumbnail_png"
 ```
 
-Open the exported image and verify the expression and full framing. Return one directly viewable still with a download link. Keep contact sheets and runners-up in the working directory.
+Open the exported still and verify the timing, expression, sharpness, framing, and dimensions. Show the selected stills and provide the file links. Keep working contact sheets in the working directory. Hand off the exact still the user chooses for any subsequent thumbnail design.

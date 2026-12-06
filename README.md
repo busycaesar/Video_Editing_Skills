@@ -4,8 +4,9 @@ Agent skills for editing talking-head videos and screen recordings (YouTube, cou
 
 | Skill | What it does |
 |---|---|
-| [`edit-raw-video`](skills/edit-raw-video/) | Turns a raw recording into a finished MP4: picks the best takes, cuts repeats, fillers and dead air, tightens the joins, levels the audio, and writes captions and chapters |
-| [`pick-thumbnail-frame`](skills/pick-thumbnail-frame/) | Picks a real frame of the speaker looking into the camera to use as a thumbnail |
+| [`edit-raw-video`](skills/edit-raw-video/) | Edits a recording into a finished MP4, follows spoken cut cues, and preserves meaningful screen actions and walkthrough sections |
+| [`pick-thumbnail-frame`](skills/pick-thumbnail-frame/) | Exports real stills from a video, favoring direct eye contact, naturally open eyes, and a relaxed closed mouth |
+| [`create-thumbnail`](skills/create-thumbnail/) | Designs a finished thumbnail from the exact portrait still you supply |
 | [`cut-out-reel`](skills/cut-out-reel/) | Cuts captioned vertical 9:16 reels from a finished video, either with a steady frame on the speaker or with the whole screen shown |
 
 ## Usage
@@ -13,7 +14,8 @@ Agent skills for editing talking-head videos and screen recordings (YouTube, cou
 Ask your agent:
 
 - "Edit walkthrough.mp4"
-- "Pick a thumbnail from walkthrough.mp4"
+- "Pick a thumbnail frame from walkthrough.mp4"
+- "Use $create-thumbnail to design a thumbnail using the portrait frame I attached"
 - "Make a reel from walkthrough.mp4" (add "show the whole screen" for screen recordings)
 
 ## Credits
