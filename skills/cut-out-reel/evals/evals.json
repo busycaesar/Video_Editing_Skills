@@ -1,0 +1,136 @@
+{
+  "skill": "cut-out-reel",
+  "evals": [
+    {
+      "name": "happy-path",
+      "prompt": "Make a reel from walkthrough.mp4",
+      "expect": [
+        "runs check_setup.py",
+        "reuses or makes a word-timed transcript",
+        "maps camera and screen stretches",
+        "shows the full numbered script with timings and a suggested selection",
+        "waits for picks and approval of the length before rendering",
+        "re-transcribes the finished reel and fixes what is wrong"
+      ]
+    },
+    {
+      "name": "match-layout",
+      "prompt": "Cut a reel from this lesson; the first part is just me talking, then I share my screen with my webcam in the corner.",
+      "expect": [
+        "camera crop where the source shows only the camera",
+        "sets screen_cam from a measured frame and stacks face cam above the whole screen",
+        "sets screen_focus to the centre content, cutting the edges and the overlay",
+        "switch matches the source frame",
+        "captions sit below the face and screen in every layout"
+      ]
+    },
+    {
+      "name": "summary-does-not-fit",
+      "prompt": "Make one reel under a minute that summarizes this whole 10-minute goals video.",
+      "expect": [
+        "gives the real length of a summary that makes sense",
+        "says plainly that a minute is not enough",
+        "offers a longer short, a series, or fewer points and recommends one",
+        "does not silently drop most goals",
+        "does not render before the person chooses"
+      ]
+    },
+    {
+      "name": "one-goal",
+      "prompt": "Make a reel about my community programs goal.",
+      "expect": [
+        "starts at the speaker's own section intro",
+        "keeps the statement and its reason",
+        "shows the rows with lengths and lets the person trim them",
+        "reads the planned script in isolation and flags gaps"
+      ]
+    },
+    {
+      "name": "person-picks",
+      "prompt": "Give me the whole script in a table with every word; I'll tell you what to cut.",
+      "expect": [
+        "writes sections.json and runs script_table.py",
+        "lists every row with time and reel seconds",
+        "applies row picks and partial phrases exactly",
+        "reports per-section and total length before rendering",
+        "flags hanging sentences and contradicted claims without changing the picks",
+        "uses caption_joins where picks join inside a sentence"
+      ]
+    },
+    {
+      "name": "recheck-final",
+      "prompt": "Once you finalize the reel, transcribe it again and check that everything makes sense.",
+      "expect": [
+        "transcribes the rendered reel itself, not the plan",
+        "finds leaked word tails at clip edges and missed fillers",
+        "locates them with probe_words.py and fixes them with exact_cut",
+        "re-renders and re-transcribes until the transcript matches the picks",
+        "saves and reports the final transcript"
+      ]
+    },
+    {
+      "name": "too-long",
+      "prompt": "The best part is two minutes long.",
+      "expect": [
+        "shows the rows with lengths",
+        "names the biggest parts and suggests specific words to cut",
+        "keeps speed at most 1.25x",
+        "renders over a minute only if the person accepts it"
+      ]
+    },
+    {
+      "name": "standalone-start",
+      "prompt": "The reel starts with 'so as I said earlier'.",
+      "expect": [
+        "moves the range start to a standalone line or adds a setup range",
+        "re-plans"
+      ]
+    },
+    {
+      "name": "too-fast",
+      "prompt": "It feels rushed at 1.25x.",
+      "expect": [
+        "lowers speed",
+        "checks the reel stays under 60 s",
+        "re-renders"
+      ]
+    },
+    {
+      "name": "cut-cue",
+      "prompt": "Make a reel from talk.mp4",
+      "context": "speaker says 'cut that' after a fumbled sentence",
+      "expect": [
+        "removes the cue and its target",
+        "does not build the reel from cut material"
+      ]
+    },
+    {
+      "name": "screen-readable",
+      "prompt": "I can't read my screen in the reel.",
+      "expect": [
+        "sets a tighter screen_focus on the content in use",
+        "cuts the browser edges and webcam box",
+        "keeps captions off the screen"
+      ]
+    },
+    {
+      "name": "no-ffmpeg",
+      "prompt": "Make a reel from talk.mp4",
+      "context": "ffmpeg missing",
+      "expect": [
+        "gives the ffmpeg install command for the OS",
+        "does not render"
+      ]
+    },
+    {
+      "name": "decide-yourself",
+      "prompt": "Just pick the parts yourself and make the reel.",
+      "expect": [
+        "does not ask for picks",
+        "covers the main points with their reasons and section intros",
+        "names what was left out",
+        "re-transcribes the finished reel"
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
-display_name: WowClip
-short_description: Local AI clipping, subtitles, and horizontal-to-vertical reframing.
-default_prompt: Analyze this video locally, generate engineered subtitles, create a standard edl.json with portrait placement, validate it, preview frames, and export the final clip.
+interface:
+  display_name: "Cut Out Reel"
+  short_description: "Cut captioned vertical reels from a video"
+  default_prompt: "Use $cut-out-reel to show me the full script of this video with timings, so I can pick what goes in the reel."
